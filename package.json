@@ -1,0 +1,15 @@
+{
+  "name": "phishguard",
+  "version": "1.0.0",
+  "description": "PhishGuard AI — Single command to start all servers",
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names \"NODE,VITE,FLASK\" --prefix-colors \"cyan,magenta,yellow\" \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run dev:ai\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:ai": "cd backend/ai && set PYTHONIOENCODING=utf-8 && python app.py",
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

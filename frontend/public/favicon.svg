@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <defs>
+    <!-- Background gradient: deep purple to indigo -->
+    <linearGradient id="bg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b35"/>
+      <stop offset="100%" stop-color="#16113a"/>
+    </linearGradient>
+    <!-- Shield gradient: violet to electric blue -->
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#4facfe"/>
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Soft inner glow for shield -->
+    <filter id="shieldGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Clip to rounded square -->
+    <clipPath id="roundedSquare">
+      <rect width="100" height="100" rx="22" ry="22"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100" height="100" rx="22" ry="22" fill="url(#bg)"/>
+
+  <!-- Subtle radial ambient glow in background -->
+  <radialGradient id="ambientGlow" cx="50%" cy="40%" r="55%">
+    <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+  </radialGradient>
+  <rect width="100" height="100" rx="22" ry="22" fill="url(#ambientGlow)"/>
+
+  <!-- ── Shield body ── -->
+  <!-- Shield shape: top arc + V bottom point -->
+  <path
+    d="M50 14 L78 24 L78 50 C78 67 64 79 50 86 C36 79 22 67 22 50 L22 24 Z"
+    fill="url(#shieldGrad)"
+    opacity="0.18"
+    filter="url(#shieldGlow)"
+  />
+  <!-- Shield outline (stroke only, elegant) -->
+  <path
+    d="M50 14 L78 24 L78 50 C78 67 64 79 50 86 C36 79 22 67 22 50 L22 24 Z"
+    fill="none"
+    stroke="url(#shieldGrad)"
+    stroke-width="2.2"
+    stroke-linejoin="round"
+    filter="url(#shieldGlow)"
+  />
+
+  <!-- ── Fish hook inside shield (representing "phishing") ── -->
+  <!-- Hook curve: J-shape -->
+  <path
+    d="M50 30 L50 56 Q50 65 43 65 Q36 65 36 57 Q36 52 40 50"
+    fill="none"
+    stroke="white"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.9"
+    filter="url(#glow)"
+  />
+  <!-- Hook tip barb -->
+  <path
+    d="M40 50 L37 53"
+    fill="none"
+    stroke="white"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    opacity="0.9"
+  />
+  <!-- Eye of hook (small circle at top) -->
+  <circle cx="50" cy="29" r="2.5" fill="none" stroke="white" stroke-width="2" opacity="0.85"/>
+
+  <!-- ── Red "blocked" slash through hook ── -->
+  <line
+    x1="35" y1="37" x2="58" y2="64"
+    stroke="#ef4444"
+    stroke-width="3"
+    stroke-linecap="round"
+    filter="url(#glow)"
+    opacity="0.9"
+  />
+
+  <!-- ── AI dot pattern (neural nodes) — bottom right of shield ── -->
+  <!-- 3 small dots connected by faint lines = neural network hint -->
+  <circle cx="63" cy="58" r="2" fill="#4facfe" opacity="0.7"/>
+  <circle cx="70" cy="50" r="1.5" fill="#00f2fe" opacity="0.55"/>
+  <circle cx="68" cy="65" r="1.5" fill="#a78bfa" opacity="0.55"/>
+  <line x1="63" y1="58" x2="70" y2="50" stroke="#4facfe" stroke-width="0.8" opacity="0.4"/>
+  <line x1="63" y1="58" x2="68" y2="65" stroke="#a78bfa" stroke-width="0.8" opacity="0.4"/>
+</svg>

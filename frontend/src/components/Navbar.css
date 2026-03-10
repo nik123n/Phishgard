@@ -1,0 +1,182 @@
+/* ===========================
+   NAVBAR — Redesigned
+   =========================== */
+
+.pg-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 60px;
+  background: rgba(20, 17, 40, 0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  gap: 16px;
+}
+
+/* ── Logo ──────────────────────────────────── */
+.pg-nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.logo-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f1f0ff;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: -0.2px;
+}
+
+.logo-accent {
+  background: linear-gradient(90deg, #a78bfa, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Center nav ────────────────────────────── */
+.pg-nav-center {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
+}
+
+.pg-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 0.855rem;
+  font-weight: 500;
+  color: #a5b4c8;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: color 0.18s, background 0.18s;
+  white-space: nowrap;
+  position: relative;
+}
+
+.pg-nav-item:hover {
+  color: #e9d5ff;
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.pg-nav-item.active {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.12);
+  font-weight: 600;
+}
+
+.pg-nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  border-radius: 2px 2px 0 0;
+}
+
+/* ── Right section ─────────────────────────── */
+.pg-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Service status indicator */
+.pg-service-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(139, 92, 246, 0.06);
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.status-dot.pulsing {
+  animation: pulse 1.5s infinite;
+  background: #9ca3af;
+}
+
+.status-icon.online  { color: #22c55e; }
+.status-icon.offline { color: #ef4444; }
+.status-label.online  { color: #22c55e; }
+.status-label.offline { color: #ef4444; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* Role pill */
+.pg-role-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  color: #7c6aaa;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Logout button */
+.pg-nav-logout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #c4b5d4;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.18s;
+}
+
+.pg-nav-logout:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 640px) {
+  .pg-nav-center { display: none; }
+  .status-label  { display: none; }
+  .pg-role-pill  { display: none; }
+}
