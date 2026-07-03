@@ -20,10 +20,16 @@ const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
   : ['http://localhost:5173', 'http://localhost:3000'];
 
+// Always include the production Vercel URL
+const productionOrigins = [
+  'https://phishguard-ai.vercel.app',
+  ...allowedOrigins
+];
+
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile, curl, Postman) or matched origins
-    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+    if (!origin || productionOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));

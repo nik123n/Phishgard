@@ -8,28 +8,26 @@ services:
     buildCommand: npm install
     startCommand: npm start
     rootDir: backend
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: 10000
-      - key: MONGO_URI
-        fromDatabase:
-          name: phishguard-mongo
-          property: connectionString
-      - key: JWT_SECRET
-        sync: false        # Will be set manually in Render dashboard
       - key: JWT_EXPIRES_IN
         value: 24h
-      - key: ABUSEIPDB_API_KEY
-        sync: false        # Will be set manually in Render dashboard
       - key: SOAR_ENABLED
         value: false
       - key: QUARANTINE_THRESHOLD
         value: 80
       - key: AI_SERVICE_URL
         value: https://phishguard-flask.onrender.com
+      - key: ALLOWED_ORIGINS
+        value: https://phishguard-ai.vercel.app
+      # Set these manually in Render dashboard (sensitive):
+      # MONGO_URI  — your MongoDB Atlas connection string
+      # JWT_SECRET — a long random string
+      # ABUSEIPDB_API_KEY — your AbuseIPDB key
 
   # === Python Flask AI Service ===
   - type: web
@@ -40,7 +38,9 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
     rootDir: backend/ai
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
+      - key: FLASK_ENV
+        value: production
