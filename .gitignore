@@ -32,6 +32,10 @@ ENV/
 # === Python AI Model (binary - too large for Git) ===
 backend/ai/phishing_model.pkl
 
+# === Large training dataset (>100MB - exceeds GitHub limit) ===
+backend/ai/data/dataset.csv
+backend/ai/data/*.csv
+
 # === Logs ===
 *.log
 npm-debug.log*
