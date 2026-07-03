@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login, guestLogin } from '../services/api';
+import { login, guestLogin, getGlobalStats } from '../services/api';
 import { FaShieldAlt, FaBrain, FaGlobe } from 'react-icons/fa';
 import { FiArrowRight, FiZap } from 'react-icons/fi';
 import './Home.css';
@@ -69,6 +69,35 @@ const StatItem = ({ value, suffix, label }) => {
 
 const Home = () => {
   const navigate = useNavigate();
+  const [stats, setStats] = useState({
+    totalScans: 0,
+    detectionAccuracy: 98,
+    threatsBlocked: 0,
+    avgScanTime: 0.3
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch real-time stats
+    const fetchStats = async () => {
+      try {
+        const data = await getGlobalStats();
+        setStats(data);
+      } catch (error) {
+        console.error('Failed to fetch stats:', error);
+        // Keep default stats if fetch fails
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+
+    // Auto-refresh stats every 60 seconds
+    const interval = setInterval(fetchStats, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleGuestAccess = async () => {
     try { await guestLogin(); navigate('/user-portal'); }
@@ -81,7 +110,7 @@ const Home = () => {
       <nav className="navbar" style={{ justifyContent: 'center' }}>
         <div className="logo">
           <PGLogo />
-          <span className="logo-text">PhishGuard <span className="logo-ai">AI</span></span>
+          <span className="logo-text">PhishGuard</span>
         </div>
       </nav>
 
@@ -117,13 +146,13 @@ const Home = () => {
 
         {/* Animated stats bar */}
         <div className="stats-bar">
-          <StatItem value={250000} suffix="+" label="Emails Scanned" />
+          <StatItem value={stats.totalScans} suffix="+" label="Emails Scanned" />
           <div className="stats-divider" />
-          <StatItem value={98} suffix="%" label="Detection Accuracy" />
+          <StatItem value={stats.detectionAccuracy} suffix="%" label="Detection Accuracy" />
           <div className="stats-divider" />
-          <StatItem value={12400} suffix="+" label="Threats Blocked" />
+          <StatItem value={stats.threatsBlocked} suffix="+" label="Threats Blocked" />
           <div className="stats-divider" />
-          <StatItem value={0.3} suffix="s" label="Avg. Scan Time" />
+          <StatItem value={stats.avgScanTime} suffix="s" label="Avg. Scan Time" />
         </div>
 
         {/* Feature cards */}
@@ -190,7 +219,7 @@ const Home = () => {
         </div>
 
         <div className="footer-copyright">
-          © 2026 PhishGuard AI — Capstone Project. All rights reserved.
+          © 2026 PhishGuard — Capstone Project. All rights reserved.
         </div>
       </footer>
     </div>

@@ -1,0 +1,44 @@
+.forensic-text {
+  line-height: 1.6;
+  color: #374151;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.forensic-highlight {
+  padding: 2px 4px;
+  border-radius: 3px;
+  position: relative;
+  cursor: help;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.forensic-highlight:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  z-index: 10;
+  margin-bottom: 5px;
+  font-weight: normal;
+}
+
+.forensic-highlight:hover::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #1e293b;
+  z-index: 10;
+}

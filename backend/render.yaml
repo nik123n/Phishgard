@@ -1,0 +1,46 @@
+services:
+  # === Express.js Backend ===
+  - type: web
+    name: phishguard-api
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGO_URI
+        fromDatabase:
+          name: phishguard-mongo
+          property: connectionString
+      - key: JWT_SECRET
+        sync: false        # Will be set manually in Render dashboard
+      - key: JWT_EXPIRES_IN
+        value: 24h
+      - key: ABUSEIPDB_API_KEY
+        sync: false        # Will be set manually in Render dashboard
+      - key: SOAR_ENABLED
+        value: false
+      - key: QUARANTINE_THRESHOLD
+        value: 80
+      - key: AI_SERVICE_URL
+        value: https://phishguard-flask.onrender.com
+
+  # === Python Flask AI Service ===
+  - type: web
+    name: phishguard-flask
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    rootDir: backend/ai
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0

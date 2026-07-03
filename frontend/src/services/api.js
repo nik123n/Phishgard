@@ -71,6 +71,11 @@ export const getAdminStats = async () => {
   return data;
 };
 
+export const getGlobalStats = async () => {
+  const { data } = await axios.get(`${BASE}/admin/global-stats`);
+  return data;
+};
+
 export const getRecentAlerts = async () => {
   const { data } = await axios.get(`${BASE}/admin/recent-alerts`, { headers: getAuthHeader() });
   return data;
@@ -89,5 +94,41 @@ export const getProfile = async () => {
 
 export const updateProfile = async (payload) => {
   const { data } = await axios.put(`${BASE}/user/profile`, payload, { headers: getAuthHeader() });
+  return data;
+};
+
+// ── Trend Data ────────────────────────────────────────────────────────────────
+export const getTrendData = async () => {
+  const { data } = await axios.get(`${BASE}/admin/trend-data`, { headers: getAuthHeader() });
+  return data;
+};
+
+// ── Quarantine Management ─────────────────────────────────────────────────────
+export const getQuarantineQueue = async (page = 1) => {
+  const { data } = await axios.get(`${BASE}/admin/quarantine?page=${page}`, {
+    headers: getAuthHeader(),
+  });
+  return data;
+};
+
+export const releaseQuarantinedEmail = async (id) => {
+  const { data } = await axios.post(`${BASE}/admin/quarantine/${id}/release`, {}, {
+    headers: getAuthHeader(),
+  });
+  return data;
+};
+
+export const confirmQuarantinedThreat = async (id) => {
+  const { data} = await axios.post(`${BASE}/admin/quarantine/${id}/confirm`, {}, {
+    headers: getAuthHeader(),
+  });
+  return data;
+};
+
+// ── SOAR Playbooks ────────────────────────────────────────────────────────────
+export const getPlaybookHistory = async (page = 1) => {
+  const { data } = await axios.get(`${BASE}/admin/playbook-history?page=${page}`, {
+    headers: getAuthHeader(),
+  });
   return data;
 };

@@ -20,7 +20,7 @@ function App() {
 
           {/* Protected */}
           <Route path="/user-portal"     element={<ProtectedRoute><UserPortal /></ProtectedRoute>} />
-          <Route path="/admin-dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/admin-dashboard" element={<ProtectedRoute requiredRole="Security Analyst"><AdminDashboard /></ProtectedRoute>} />
           <Route path="/history"         element={<ProtectedRoute><ScanHistory /></ProtectedRoute>} />
           <Route path="/profile"         element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 

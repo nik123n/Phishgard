@@ -46,7 +46,11 @@ router.post('/register', async (req, res) => {
     await user.save();
 
     // Return Token
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+    );
 
     res.status(201).json({
       token,
@@ -96,7 +100,11 @@ router.post('/login', async (req, res) => {
     }
 
     // Issue token
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const token = jwt.sign(
+      { id: user._id, email: user.email, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+    );
 
     res.json({
       token,
@@ -120,11 +128,11 @@ router.post('/guest-login', async (req, res) => {
       role: "Guest"
     };
 
-    // Create a temporary token valid for 1 hour
+    // Create a temporary token valid for configured duration
     const token = jwt.sign(
-      { id: guestUser._id, role: guestUser.role }, 
-      process.env.JWT_SECRET, 
-      { expiresIn: '1h' }
+      { id: guestUser._id, email: guestUser.email, role: guestUser.role },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
     );
 
     res.json({ 

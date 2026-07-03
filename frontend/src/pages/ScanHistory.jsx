@@ -1,16 +1,25 @@
 import { useState, useEffect } from 'react';
-import { FiClock, FiAlertTriangle, FiCheckCircle, FiSearch, FiChevronLeft, FiChevronRight, FiDownload } from 'react-icons/fi';
+import { FiClock, FiAlertTriangle, FiCheckCircle, FiSearch, FiChevronLeft, FiChevronRight, FiDownload, FiLock } from 'react-icons/fi';
 import { getScanHistory } from '../services/api';
 import { generateReport } from '../services/reportGenerator';
 import Navbar from '../components/Navbar';
 import '../App.css';
 import './ScanHistory.css';
 
-const VerdictBadge = ({ verdict }) => (
-  <span className={`verdict-pill ${verdict === 'Phishing' ? 'pill-danger' : 'pill-safe'}`}>
-    {verdict === 'Phishing' ? <FiAlertTriangle size={11} /> : <FiCheckCircle size={11} />} {verdict}
-  </span>
-);
+const VerdictBadge = ({ verdict, status }) => {
+  if (status === 'QUARANTINED') {
+    return (
+      <span className="verdict-pill pill-quarantine">
+        <FiLock size={11} /> Quarantined
+      </span>
+    );
+  }
+  return (
+    <span className={`verdict-pill ${verdict === 'Phishing' ? 'pill-danger' : 'pill-safe'}`}>
+      {verdict === 'Phishing' ? <FiAlertTriangle size={11} /> : <FiCheckCircle size={11} />} {verdict}
+    </span>
+  );
+};
 
 const IpChip = ({ status, ip }) => {
   if (!ip) return <span className="ip-chip chip-none">—</span>;
@@ -117,7 +126,7 @@ const ScanHistory = () => {
                     <td className="td-date">{fmt(r.scannedAt)}</td>
                     <td className="td-subject">{r.subject || '—'}</td>
                     <td>{r.senderIp || '—'}</td>
-                    <td><VerdictBadge verdict={r.verdict} /></td>
+                    <td><VerdictBadge verdict={r.verdict} status={r.status} /></td>
                     <td className={`td-score ${r.finalScore > 50 ? 'score-high' : 'score-low'}`}>
                       {r.finalScore?.toFixed(1)}%
                     </td>

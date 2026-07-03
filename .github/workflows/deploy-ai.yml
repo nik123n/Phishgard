@@ -1,0 +1,24 @@
+name: Deploy AI Service to Render
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'backend/ai/**'
+      - '.github/workflows/deploy-ai.yml'
+
+jobs:
+  deploy:
+    name: Deploy AI to Render
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Trigger Render Deployment
+        run: |
+          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK_AI }}
+      
+      - name: Deployment Triggered
+        run: echo "✅ AI service deployment triggered on Render!"

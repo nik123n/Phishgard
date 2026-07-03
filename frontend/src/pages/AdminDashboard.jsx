@@ -1,26 +1,38 @@
 import { useState, useEffect } from 'react';
-import { FiBarChart2, FiAlertTriangle, FiShield, FiActivity, FiArrowUpRight, FiUsers } from 'react-icons/fi';
-import { getAdminStats, getRecentAlerts, getAllUsers } from '../services/api';
+import { FiBarChart2, FiAlertTriangle, FiShield, FiActivity, FiArrowUpRight, FiUsers, FiLock, FiCheckCircle } from 'react-icons/fi';
+import { getAdminStats, getRecentAlerts, getAllUsers, getTrendData } from '../services/api';
 import Navbar from '../components/Navbar';
+import TrendChart from '../components/TrendChart';
+import QuarantineBay from '../components/QuarantineBay';
+import WhitelistManager from '../components/WhitelistManager';
 import '../App.css';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
-  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'users'
+  const [tab, setTab] = useState('dashboard'); // 'dashboard' | 'users' | 'quarantine' | 'whitelist'
   const [stats,  setStats]  = useState({ total: '…', phishing: '…', safe: '…' });
   const [alerts, setAlerts] = useState([]);
   const [users, setUsers] = useState([]);
+  const [trendData, setTrendData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(false);
 
   useEffect(() => {
-    Promise.all([getAdminStats(), getRecentAlerts()])
-      .then(([s, a]) => {
+    Promise.all([getAdminStats(), getRecentAlerts(), getTrendData()])
+      .then(([s, a, t]) => {
         setStats(s);
         setAlerts(a.alerts || []);
+        setTrendData(t.trend || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
+    
+    // Auto-refresh trend data every 60 seconds
+    const interval = setInterval(() => {
+      getTrendData().then(t => setTrendData(t.trend || [])).catch(() => {});
+    }, 60000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   // Fetch users when tab switches to 'users'
@@ -48,17 +60,6 @@ const AdminDashboard = () => {
     { label: 'Suspicious',       value: suspicious,                                          icon: <FiShield />,        color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', delta: '—' },
     { label: 'Safe Emails',      value: stats.safe?.toLocaleString?.() ?? stats.safe,        icon: <FiBarChart2 />,    color: '#22c55e', bg: 'rgba(34,197,94,0.1)',  delta: `${safeRate}% of scans` },
   ];
-
-  const trend = [
-    { day: 'Mon', phishing: 18, safe: 120 },
-    { day: 'Tue', phishing: 25, safe: 98  },
-    { day: 'Wed', phishing: 14, safe: 145 },
-    { day: 'Thu', phishing: 32, safe: 88  },
-    { day: 'Fri', phishing: 22, safe: 110 },
-    { day: 'Sat', phishing: 9,  safe: 60  },
-    { day: 'Sun', phishing: 12, safe: 72  },
-  ];
-  const maxVal = Math.max(...trend.map(d => d.phishing + d.safe));
 
   const fmtTime = (iso) => {
     if (!iso) return '—';
@@ -99,6 +100,8 @@ const AdminDashboard = () => {
       <Navbar
         links={[
           { label: 'Dashboard', icon: <FiBarChart2 size={15} />, onClick: () => setTab('dashboard') },
+          { label: 'Quarantine', icon: <FiLock size={15} />, onClick: () => setTab('quarantine') },
+          { label: 'Whitelist', icon: <FiCheckCircle size={15} />, onClick: () => setTab('whitelist') },
           { label: 'Users',     icon: <FiUsers size={15} />,     onClick: () => setTab('users') },
         ]}
         role="Security Analyst"
@@ -141,28 +144,9 @@ const AdminDashboard = () => {
               <div className="admin-section-card">
                 <div className="section-card-header">
                   <h3><FiBarChart2 size={16} /> Phishing Trends — Last 7 Days</h3>
-                  <span className="section-badge">Daily</span>
+                  <span className="section-badge">Live</span>
                 </div>
-                <div className="bar-chart">
-                  {trend.map((d) => {
-                    const phishPct = (d.phishing / maxVal) * 100;
-                    const safePct  = (d.safe / maxVal) * 100;
-                    return (
-                      <div className="bar-col" key={d.day}>
-                        <div className="bar-tooltip">{d.phishing} phishing / {d.safe} safe</div>
-                        <div className="bar-stack">
-                          <div className="bar-fill safe"  style={{ height: `${safePct}%` }} />
-                          <div className="bar-fill phish" style={{ height: `${phishPct}%` }} />
-                        </div>
-                        <div className="bar-label">{d.day}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="chart-legend">
-                  <span><span className="legend-dot" style={{ background: '#22c55e' }} />Safe</span>
-                  <span><span className="legend-dot" style={{ background: '#ef4444' }} />Phishing</span>
-                </div>
+                <TrendChart data={trendData} />
               </div>
 
               {/* Recent Alerts */}
@@ -207,6 +191,12 @@ const AdminDashboard = () => {
             </div>
           </>
         )}
+
+        {/* ─── QUARANTINE TAB ─── */}
+        {tab === 'quarantine' && <QuarantineBay />}
+
+        {/* ─── WHITELIST TAB ─── */}
+        {tab === 'whitelist' && <WhitelistManager />}
 
         {/* ─── USERS TAB ─── */}
         {tab === 'users' && (

@@ -1,0 +1,35 @@
+{
+  "name": "high-risk-phishing",
+  "description": "Automated response for high-confidence phishing detections",
+  "trigger": {
+    "condition": "finalScore > 80 && verdict === 'Phishing'"
+  },
+  "actions": [
+    {
+      "type": "log_incident",
+      "params": {
+        "severity": "high"
+      }
+    },
+    {
+      "type": "send_notification",
+      "params": {
+        "channel": "email",
+        "recipients": ["admin@example.com"]
+      }
+    },
+    {
+      "type": "quarantine_metadata",
+      "params": {
+        "collection": "quarantine"
+      }
+    },
+    {
+      "type": "update_cache",
+      "params": {
+        "key": "threat_ips",
+        "value": "${context.senderIp}"
+      }
+    }
+  ]
+}

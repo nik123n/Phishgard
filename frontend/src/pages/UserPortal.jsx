@@ -9,6 +9,7 @@ import {
   FiLoader, FiRadio
 } from 'react-icons/fi';
 import Navbar from '../components/Navbar';
+import ForensicHighlighter from '../components/ForensicHighlighter';
 import '../App.css';
 import './UserPortal.css';
 
@@ -371,6 +372,16 @@ const UserPortal = () => {
             {result.forensic_alert && (
               <div className="pg-alert pg-alert-danger" style={{ marginTop: 18 }}>
                 <FiAlertTriangle size={15}/> {result.forensic_alert}
+              </div>
+            )}
+
+            {/* Forensic keyword highlighting */}
+            {result.analysis && (
+              <div className="forensic-section">
+                <h4 className="score-heading" style={{ marginTop: 18 }}>
+                  <FiSearch size={13}/> Forensic Analysis
+                </h4>
+                <ForensicHighlighter text={result.analysis} />
               </div>
             )}
           </div>

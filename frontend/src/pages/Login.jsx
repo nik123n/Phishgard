@@ -99,7 +99,7 @@ const Login = () => {
 
         <div className="auth-header">
           <h2>Welcome Back</h2>
-          <p>Sign in to continue to PhishGuard AI</p>
+          <p>Sign in to continue to PhishGuard</p>
         </div>
 
         {error && (

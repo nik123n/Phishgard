@@ -108,7 +108,7 @@ const Register = () => {
 
         <div className="auth-header">
           <h2>Create Account</h2>
-          <p>Join PhishGuard AI — advanced phishing protection</p>
+          <p>Join PhishGuard — advanced phishing protection</p>
         </div>
 
         {error && (

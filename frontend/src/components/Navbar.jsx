@@ -69,7 +69,7 @@ const Navbar = ({ links = [], role }) => {
       <button className="pg-nav-logo" onClick={() => navigate('/')}>
         <PGLogo />
         <span className="logo-text">
-          PhishGuard <span className="logo-accent">AI</span>
+          PhishGuard
         </span>
       </button>
 

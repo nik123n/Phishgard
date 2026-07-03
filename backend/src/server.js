@@ -14,7 +14,27 @@ connectDB();
 const app = express();
 
 app.use(express.json());
-app.use(cors());
+
+// Production CORS — allow configured origins or all in dev
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : ['http://localhost:5173', 'http://localhost:3000'];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile, curl, Postman) or matched origins
+    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+}));
+
+// Health check endpoint
+app.get('/', (req, res) => res.json({ status: 'PhishGuard API running', env: process.env.NODE_ENV }));
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 // Routes
 app.use('/api/auth',  require('./routes/auth'));
@@ -23,4 +43,4 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/user',  userRoutes);
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`Server running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`));
