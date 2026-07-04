@@ -1,40 +1,45 @@
 import { Navigate } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
+import { useState } from 'react';
 
-const ProtectedRoute = ({ children, requiredRole }) => {
+const getRouteAccess = (requiredRole) => {
   const user = JSON.parse(localStorage.getItem('user') || 'null');
-  
-  // Check token exists
+
   if (!user?.token) {
-    return <Navigate to="/login" replace />;
+    return { redirectTo: '/login', isAllowed: false };
   }
-  
-  // Decode and validate token
+
   try {
     const decoded = jwtDecode(user.token);
     const now = Date.now() / 1000;
-    
-    // Check expiration
+
     if (decoded.exp && decoded.exp < now) {
       localStorage.removeItem('user');
-      return <Navigate to="/login" replace />;
+      return { redirectTo: '/login', isAllowed: false };
     }
-    
-    // Check role-based access
+
     if (requiredRole && decoded.role !== requiredRole) {
-      // Redirect based on actual role
-      if (decoded.role === 'Security Analyst') {
-        return <Navigate to="/admin-dashboard" replace />;
-      }
-      return <Navigate to="/user-portal" replace />;
+      return {
+        redirectTo: decoded.role === 'Security Analyst' ? '/admin-dashboard' : '/user-portal',
+        isAllowed: false,
+      };
     }
-    
-    return children;
-  } catch (err) {
-    // Invalid token
+
+    return { redirectTo: null, isAllowed: true };
+  } catch {
     localStorage.removeItem('user');
-    return <Navigate to="/login" replace />;
+    return { redirectTo: '/login', isAllowed: false };
   }
+};
+
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const [{ redirectTo, isAllowed }] = useState(() => getRouteAccess(requiredRole));
+
+  if (redirectTo) {
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  return isAllowed ? children : null;
 };
 
 export default ProtectedRoute;

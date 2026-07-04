@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login, guestLogin, getGlobalStats } from '../services/api';
+import { guestLogin, getGlobalStats } from '../services/api';
 import { FaShieldAlt, FaBrain, FaGlobe } from 'react-icons/fa';
 import { FiArrowRight, FiZap } from 'react-icons/fi';
 import './Home.css';
@@ -75,7 +75,6 @@ const Home = () => {
     threatsBlocked: 0,
     avgScanTime: 0.3
   });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Fetch real-time stats
@@ -86,8 +85,6 @@ const Home = () => {
       } catch (error) {
         console.error('Failed to fetch stats:', error);
         // Keep default stats if fetch fails
-      } finally {
-        setLoading(false);
       }
     };
 
