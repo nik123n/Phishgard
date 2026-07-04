@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import './QuarantineBay.css';
 
@@ -10,11 +10,12 @@ const QuarantineBay = () => {
   const [toast, setToast] = useState(null);
   const [addToWhitelist, setAddToWhitelist] = useState(false);
 
-  useEffect(() => {
-    fetchQuarantineQueue();
+  const showToast = useCallback((message, type) => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const fetchQuarantineQueue = async () => {
+  const fetchQuarantineQueue = useCallback(async () => {
     try {
       setLoading(true);
       const user = JSON.parse(localStorage.getItem('user'));
@@ -28,7 +29,11 @@ const QuarantineBay = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
+
+  useEffect(() => {
+    fetchQuarantineQueue();
+  }, [fetchQuarantineQueue]);
 
   const handleRowClick = (email) => {
     setSelectedEmail(email);
@@ -71,11 +76,6 @@ const QuarantineBay = () => {
       console.error('Failed to confirm threat:', error);
       showToast('Failed to confirm threat', 'error');
     }
-  };
-
-  const showToast = (message, type) => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
   };
 
   const formatDate = (dateString) => {

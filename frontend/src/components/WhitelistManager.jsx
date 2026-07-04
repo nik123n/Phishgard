@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import './WhitelistManager.css';
 
@@ -10,11 +10,12 @@ const WhitelistManager = () => {
   const [newReason, setNewReason] = useState('');
   const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    fetchWhitelists();
+  const showToast = useCallback((message, type) => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const fetchWhitelists = async () => {
+  const fetchWhitelists = useCallback(async () => {
     try {
       setLoading(true);
       const user = JSON.parse(localStorage.getItem('user'));
@@ -28,7 +29,11 @@ const WhitelistManager = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
+
+  useEffect(() => {
+    fetchWhitelists();
+  }, [fetchWhitelists]);
 
   const handleAddWhitelist = async () => {
     if (!newDomain.trim()) {
@@ -70,11 +75,6 @@ const WhitelistManager = () => {
       console.error('Failed to remove whitelist:', error);
       showToast('Failed to remove domain', 'error');
     }
-  };
-
-  const showToast = (message, type) => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
   };
 
   const formatDate = (dateString) => {
