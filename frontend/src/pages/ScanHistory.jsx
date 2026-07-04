@@ -37,11 +37,21 @@ const ScanHistory = () => {
   const [filter,  setFilter]    = useState('all'); // all | phishing | safe
 
   useEffect(() => {
-    setLoading(true);
-    getScanHistory(page)
-      .then(d => { setRecords(d.records); setTotal(d.total); setPages(d.pages); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    const fetchHistory = async () => {
+      setLoading(true);
+      try {
+        const d = await getScanHistory(page);
+        setRecords(d.records);
+        setTotal(d.total);
+        setPages(d.pages);
+      } catch {
+        // Keep the current table state if history cannot be loaded.
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHistory();
   }, [page]);
 
   const filtered = records.filter(r => {

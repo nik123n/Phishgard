@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef }  from 'react';
-import { useNavigate } from 'react-router-dom';
-import { logout, scanText, scanFile, checkIp } from '../services/api';
+import { scanText, scanFile, checkIp } from '../services/api';
 import { generateReport } from '../services/reportGenerator';
 import {
   FiSearch, FiAlertTriangle, FiCheckCircle, FiUpload,
@@ -62,7 +61,6 @@ const IpStatusBadge = ({ status, ip, threatType, threatLevel, threatSource }) =>
 
 /* ── Main Component ──────────────────────────────────── */
 const UserPortal = () => {
-  const navigate       = useNavigate();
   const [analysisType, setAnalysisType] = useState('paste');
   const [emailText,    setEmailText]    = useState('');
   const [senderIp,     setSenderIp]     = useState('');

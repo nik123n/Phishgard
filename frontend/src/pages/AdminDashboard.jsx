@@ -16,6 +16,7 @@ const AdminDashboard = () => {
   const [trendData, setTrendData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [usersLoading, setUsersLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(() => new Date().getTime());
 
   useEffect(() => {
     Promise.all([getAdminStats(), getRecentAlerts(), getTrendData()])
@@ -35,16 +36,32 @@ const AdminDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date().getTime());
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   // Fetch users when tab switches to 'users'
   useEffect(() => {
-    if (tab === 'users' && users.length === 0) {
+    const fetchUsers = async () => {
       setUsersLoading(true);
-      getAllUsers()
-        .then(d => setUsers(d.users || []))
-        .catch((err) => console.error('Failed to fetch users:', err))
-        .finally(() => setUsersLoading(false));
+      try {
+        const d = await getAllUsers();
+        setUsers(d.users || []);
+      } catch (err) {
+        console.error('Failed to fetch users:', err);
+      } finally {
+        setUsersLoading(false);
+      }
+    };
+
+    if (tab === 'users' && users.length === 0) {
+      fetchUsers();
     }
-  }, [tab]);
+  }, [tab, users.length]);
 
   const suspicious = 0;
   const phishingRate = stats.total && stats.total !== '…'
@@ -63,7 +80,7 @@ const AdminDashboard = () => {
 
   const fmtTime = (iso) => {
     if (!iso) return '—';
-    const diff = Math.floor((Date.now() - new Date(iso)) / 60000);
+    const diff = Math.floor((currentTime - new Date(iso)) / 60000);
     if (diff < 1)  return 'Just now';
     if (diff < 60) return `${diff} min ago`;
     return `${Math.floor(diff / 60)} hr ago`;
