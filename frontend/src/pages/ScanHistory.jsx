@@ -32,16 +32,26 @@ const ScanHistory = () => {
   const [total,   setTotal]     = useState(0);
   const [page,    setPage]      = useState(1);
   const [pages,   setPages]     = useState(1);
-  const [loading, setLoading]   = useState(true);
+  const [loading, setLoading]   = useState(false);
   const [search,  setSearch]    = useState('');
   const [filter,  setFilter]    = useState('all'); // all | phishing | safe
 
   useEffect(() => {
-    setLoading(true);
-    getScanHistory(page)
-      .then(d => { setRecords(d.records); setTotal(d.total); setPages(d.pages); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    const fetchHistory = async () => {
+      setLoading(true);
+      try {
+        const d = await getScanHistory(page);
+        setRecords(d.records);
+        setTotal(d.total);
+        setPages(d.pages);
+      } catch {
+        // Keep existing history visible if a refresh fails.
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHistory();
   }, [page]);
 
   const filtered = records.filter(r => {
